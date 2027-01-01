@@ -1,0 +1,12 @@
+{
+  "name": "Imaginary Weather",
+  "short_name": "Imaginary",
+  "description": "Погода в комплексной плоскости",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#14273b",
+  "theme_color": "#18354b",
+  "icons": [{"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}

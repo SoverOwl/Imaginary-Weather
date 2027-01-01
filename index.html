@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18354b">
+  <meta name="description" content="Imaginary Weather — погода в комплексной плоскости.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/style.css">
+  <title>Imaginary Weather</title>
+</head>
+<body data-sky="cloudy">
+  <div class="sky" aria-hidden="true"><div class="sun"></div><div class="clouds"></div><div class="clouds cloud-far"></div><canvas id="particles"></canvas></div>
+  <main class="shell">
+    <header class="toolbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">i</span><span>Imaginary<span class="brand-sub">Weather</span></span></div>
+      <div class="tools">
+        <button id="refresh" class="icon-button" aria-label="Обновить погоду" title="Обновить"><span data-icon="refresh"></span></button>
+        <button id="openInfo" class="icon-button" aria-label="О приложении" title="О приложении"><span data-icon="info"></span></button>
+      </div>
+    </header>
+    <div class="layout">
+      <section class="now" aria-label="Текущая погода">
+        <button id="placeButton" class="place-button" aria-label="Выбрать город"><span data-icon="pin"></span><span id="city">Санкт-Петербург</span><span data-icon="chevron"></span></button>
+        <div class="local-time" id="localTime">Местное время</div>
+        <div class="temperature" id="temperature" aria-live="polite"><span id="real">—</span><span class="temperature-imag" id="imag"> + —i</span><span class="degree">°</span></div>
+        <div class="weather-summary"><span id="currentIcon" class="current-icon"></span><span id="condition">Загрузка погоды</span></div>
+        <p id="feels" class="feels">Ощущается как —</p>
+        <div class="high-low"><span id="high">Макс. —</span><span class="divider-dot">·</span><span id="low">Мин. —</span></div>
+        <div class="status" role="status"><span id="statusDot" class="status-dot"></span><span id="statusText">Подключение к метеостанции</span></div>
+      </section>
+      <div class="forecasts">
+        <section class="panel hourly-panel" aria-labelledby="hourTitle">
+          <div class="panel-head"><h2 id="hourTitle"><span data-icon="clock"></span>Почасовой прогноз</h2><span class="panel-meta">24 часа</span></div>
+          <div class="hourly-scroll" id="hourly" tabindex="0" aria-label="Почасовой прогноз"><div class="empty">Ожидаем данные…</div></div>
+        </section>
+        <section class="panel daily-panel" aria-labelledby="dayTitle">
+          <div class="panel-head"><h2 id="dayTitle"><span data-icon="calendar"></span>Прогноз на 7 дней</h2><span class="panel-meta">°C</span></div>
+          <div id="daily"><div class="empty">Ожидаем данные…</div></div>
+        </section>
+      </div>
+      <section class="details" aria-label="Подробности погоды">
+        <article class="panel detail"><h2><span data-icon="gauge"></span>Давление</h2><div class="metric" id="pressure">—</div><div class="metric-unit">гПа · на уровне моря</div><div class="pressure-line"><span id="pressureNeedle"></span></div><div class="range-labels"><span>Низкое</span><span>Высокое</span></div></article>
+        <article class="panel detail"><h2><span data-icon="wind"></span>Ветер</h2><div class="wind-content"><div><div class="metric" id="wind">—</div><div class="metric-unit">км/ч</div><div class="support" id="windGust">Порывы —</div></div><div class="compass" aria-hidden="true"><span>С</span><b id="windArrow">↑</b><span>Ю</span></div></div></article>
+        <article class="panel detail"><h2><span data-icon="drop"></span>Влажность</h2><div class="metric" id="humidity">—</div><div class="metric-unit" id="dew">Точка росы —</div><div class="humidity-track"><span id="humidityFill"></span></div></article>
+        <article class="panel detail"><h2><span data-icon="sunset"></span>Солнце</h2><div class="metric" id="sunTime">—</div><div class="metric-unit" id="sunLabel">Закат</div><div class="sun-path" aria-hidden="true"><span id="sunDot"></span></div><div class="range-labels"><span id="sunrise">—</span><span id="sunset">—</span></div></article>
+      </section>
+      <section class="panel settings"><label for="complexMode"><div class="setting-icon" aria-hidden="true">i</div><div><h2>Научный бред</h2><p id="modeDescription">Комплексная температура</p></div><input id="complexMode" type="checkbox" role="switch" checked aria-label="Научный бред"><span class="switch" aria-hidden="true"></span></label></section>
+      <footer><span>Данные: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></span><span id="modelTime">Обновление каждую минуту</span></footer>
+    </div>
+  </main>
+  <dialog id="cities" aria-labelledby="cityTitle">
+    <header class="dialog-head"><h2 id="cityTitle">Города</h2><button class="icon-button" data-close="cities" aria-label="Закрыть"><span data-icon="close"></span></button></header>
+    <form id="searchForm"><label for="query" class="sr-only">Название города</label><div class="search-input"><span data-icon="search"></span><input id="query" type="search" placeholder="Поиск города" autocomplete="off" enterkeyhint="search"><button type="submit" class="text-button">Найти</button></div></form>
+    <button id="geolocation" class="location-action"><span data-icon="location"></span><span>Моё местоположение</span></button>
+    <p id="searchStatus" role="status" class="search-status"></p>
+    <div id="searchResults" class="city-results"></div>
+    <h3 id="savedTitle">Недавние города</h3><div id="savedCities" class="city-results"></div>
+  </dialog>
+  <dialog id="info" aria-labelledby="infoTitle">
+    <header class="dialog-head"><h2 id="infoTitle">О приложении</h2><button class="icon-button" data-close="info" aria-label="Закрыть"><span data-icon="close"></span></button></header>
+    <div class="info-brand"><div class="info-icon">i</div><div><b>Imaginary Weather</b><p>Комплексная термодинамика · v2.0</p></div></div>
+    <p>Пародийное погодное приложение: действительная часть — температура из погодной модели Open-Meteo, мнимая часть — авторская математическая шутка, не физическая величина.</p>
+    <h3>Как это работает</h3>
+    <div class="equations"><div>T = t + bi</div><div>b = (P − 1013.25) / 10</div><div>T<sub>пл</sub> = −b²</div></div>
+    <p>Здесь t — температура воздуха в °C, P — давление на уровне моря в гПа. Если P = 1063,25 гПа, то b = 5 и выдуманная точка плавления равна −25 °C. Никакого научного обоснования у этой модели нет; не используйте её для принятия решений.</p>
+    <div class="info-stats"><div><span>Модуль |T|</span><b id="modulus">—</b></div><div><span>Аргумент arg T</span><b id="argument">—</b></div><div><span>Мнимая точка плавления</span><b id="melting">—</b></div></div>
+    <p>В дневном прогнозе диапазоны соответствуют обычной температуре, а коэффициент i вычисляется по среднему прогнозному давлению за день. Тумблер внизу заменяет всю мнимую составляющую на +0i.</p>
+    <h3>Источник и конфиденциальность</h3><p>Погода и поиск городов: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. Запросы выполняются непосредственно из браузера. Выбранные города, настройки и последние данные сохраняются локально. Геопозиция запрашивается только по кнопке. Не связаны с Apple.</p>
+    <form method="dialog"><button class="done-button">Готово</button></form>
+  </dialog>
+  <script src="assets/model.js" defer></script>
+  <script src="assets/app.js" defer></script>
+</body></html>

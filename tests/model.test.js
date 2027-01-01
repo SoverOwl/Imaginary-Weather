@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const test=require('node:test');
+const M=require('../assets/model.js');
+test('complex temperature follows normalized pressure',()=>{assert.equal(M.imaginary(1063.25),5);assert.equal(M.imaginary(963.25),-5);assert.equal(M.imaginary(1013.25),0);assert.equal(M.imaginary(null),null)});
+test('zero mode overrides every pressure',()=>{assert.equal(M.imaginary(1063.25,false),0);assert.equal(M.imaginary(null,false),0);assert.equal(M.complexPart(0),'+0i')});
+test('formatting and signed imaginary coefficient',()=>{assert.equal(M.complexPart(-2.2),'−2,2i');assert.equal(M.complexPart(3.2),'+3,2i');assert.equal(M.format(null),'—')});
+test('derived metrics',()=>{const r=M.complexMetrics(0,5);assert.equal(r.modulus,5);assert.equal(r.argument,90);assert.equal(r.melting,-25);assert.equal(M.complexMetrics(0,0).argument,null);assert.equal(M.complexMetrics(1,null).modulus,null)});
+test('forecast API request uses supported fields',()=>{const u=M.forecastURL(M.DEFAULT_PLACE);assert.equal(u.origin,'https://api.open-meteo.com');assert.equal(u.searchParams.get('forecast_days'),'7');assert.ok(u.searchParams.get('hourly').includes('pressure_msl'));assert.equal(u.searchParams.get('timezone'),'auto')});
+test('invalid forecast and places are rejected',()=>{assert.equal(M.validForecast({}),false);assert.equal(M.validPlace({name:'x',latitude:91,longitude:10}),false);assert.equal(M.validPlace(M.DEFAULT_PLACE),true)});
+test('hour ranges and daily pressure use date-local hours',()=>{const d={current:{time:'2027-01-01T22:15'},hourly:{time:['2027-01-01T22:00','2027-01-01T23:00','2027-01-02T00:00'],pressure_msl:[1000,1020,1030]},daily:{temperature_2m_min:[-4,-2],temperature_2m_max:[2,7]}};assert.deepEqual(M.hourIndices(d),[1,2]);assert.equal(M.dailyPressure(d,'2027-01-01'),1010);assert.deepEqual(M.rangeOf(d),[-4,7]);assert.equal(M.localMinutes('2027-01-01T22:15'),1335);assert.equal(M.percentInRange(4,4,4),50)});
+test('weather categories handle conditions',()=>{assert.equal(M.condition(0,0).sky,'night');assert.equal(M.condition(61).sky,'rain');assert.equal(M.condition(73).sky,'snow');assert.equal(M.condition(95).sky,'storm');assert.equal(M.condition(null).label,'Нет данных')});
